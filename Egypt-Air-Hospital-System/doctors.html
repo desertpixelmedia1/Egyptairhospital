@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Management - Egypt Air Hospital</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="s-logo"><img src="https://i.ibb.co/GQCtBBw5/3df782bb-2b1c-41d5-a0a5-54635aa666f7.png" alt="Egypt Air Hospital logo"></div>
+      <div class="s-text">
+        <h3>Egypt Air</h3>
+        <p>Hospital System</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="schedules.html"><i class="fas fa-calendar-alt"></i> Doctor Schedules</a>
+      <a href="doctors.html" class="active"><i class="fas fa-user-md"></i> Doctor Management</a>
+      <a href="reports.html"><i class="fas fa-file-medical-alt"></i> Daily Reports</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Tools</div>
+      <a href="export.html"><i class="fas fa-file-excel"></i> Export Center</a>
+      <div class="nav-divider"></div>
+      <a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+      <span class="page-title">Doctor Management</span>
+      <div class="header-actions">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div class="user-name" id="userName">Admin</div>
+            <div class="user-role" id="userRole">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area fade-in">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+          <div class="stat-number" id="doctorCount">0</div>
+          <div class="stat-label">Total Doctors</div>
+        </div>
+      </div>
+
+      <div class="data-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-user-md"></i> Doctors Database</h2>
+          <button class="btn btn-primary admin-only" onclick="openAddDoctorModal()">
+            <i class="fas fa-plus"></i> Add Doctor
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchDoctors" placeholder="Search doctors..." oninput="filterDoctors()">
+            </div>
+            <select class="filter-select" id="filterSpecialty" onchange="filterDoctors()">
+              <option value="">All Specialties</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Chest">Chest</option>
+              <option value="ENT">ENT</option>
+              <option value="Internal Medicine">Internal Medicine</option>
+            </select>
+            <button class="btn btn-success" onclick="exportDoctorsExcel()">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Doctor Name</th>
+                  <th>Specialty</th>
+                  <th>Position</th>
+                  <th>Phone</th>
+                  <th>Other Clinics</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="doctorsTableBody">
+                <tr><td colspan="6"><div class="loading-spinner"><div class="spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="doctorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="doctorModalTitle">Add New Doctor</h3>
+        <button class="modal-close" onclick="document.getElementById('doctorModal').classList.remove('active')">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="doctorForm" onsubmit="event.preventDefault(); saveDoctor();">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Doctor Name <span class="required">*</span></label>
+              <input type="text" class="form-control" id="docName" placeholder="Dr. Full Name" required>
+            </div>
+            <div class="form-group">
+              <label>Specialty <span class="required">*</span></label>
+              <select class="form-control" id="docSpecialty" required>
+                <option value="">Select Specialty</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Chest">Chest</option>
+                <option value="ENT">ENT</option>
+                <option value="Internal Medicine">Internal Medicine</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Position</label>
+              <select class="form-control" id="docHeadPhysician">
+                <option value="">Select Position</option>
+                <option value="Head">Head</option>
+                <option value="Physician">Physician</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" class="form-control" id="docPhone" placeholder="Phone number">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Other Clinics</label>
+              <input type="text" class="form-control" id="docOtherClinics" placeholder="Other clinic locations">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea class="form-control" id="docNotes" placeholder="Additional notes..." rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('doctorModal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" id="saveDoctorBtn" onclick="saveDoctor()">
+          <i class="fas fa-plus"></i> Add Doctor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/doctors.js"></script>
+  <script>
+    async function init() {
+      const user = await checkAuth();
+      if (!user) return;
+      setUserInfo(user);
+      initSidebar();
+      loadDoctors();
+    }
+    init();
+  </script>
+</body>
+</html>

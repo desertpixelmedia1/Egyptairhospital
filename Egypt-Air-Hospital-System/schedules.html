@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Schedules - Egypt Air Hospital</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="s-logo"><img src="https://i.ibb.co/GQCtBBw5/3df782bb-2b1c-41d5-a0a5-54635aa666f7.png" alt="Egypt Air Hospital logo"></div>
+      <div class="s-text">
+        <h3>Egypt Air</h3>
+        <p>Hospital System</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="schedules.html" class="active"><i class="fas fa-calendar-alt"></i> Doctor Schedules</a>
+      <a href="doctors.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+      <a href="reports.html"><i class="fas fa-file-medical-alt"></i> Daily Reports</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Tools</div>
+      <a href="export.html"><i class="fas fa-file-excel"></i> Export Center</a>
+      <div class="nav-divider"></div>
+      <a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+      <span class="page-title">Doctor Schedules</span>
+      <div class="header-actions">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div class="user-name" id="userName">Admin</div>
+            <div class="user-role" id="userRole">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area fade-in">
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-number" id="scheduleCount">0</div>
+          <div class="stat-label">Total Schedules</div>
+        </div>
+      </div>
+
+      <div class="data-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-calendar-alt"></i> Clinic Schedules</h2>
+          <button class="btn btn-primary admin-only" onclick="openAddScheduleModal()">
+            <i class="fas fa-plus"></i> Add Schedule
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchSchedules" placeholder="Search by doctor name..." oninput="filterSchedules()">
+            </div>
+            <select class="filter-select" id="filterSpecSchedule" onchange="filterSchedules()">
+              <option value="">All Specialties</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Chest">Chest</option>
+              <option value="ENT">ENT</option>
+              <option value="Internal Medicine">Internal Medicine</option>
+            </select>
+            <select class="filter-select" id="filterDaySchedule" onchange="filterSchedules()">
+              <option value="">All Days</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+            </select>
+            <button class="btn btn-outline" id="daySortBtn" onclick="toggleDaySort()">
+              <i class="fas fa-arrow-down-wide-short"></i> Day Asc
+            </button>
+            <button class="btn btn-success" onclick="exportSchedulesExcel()">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+            <button class="btn btn-outline admin-only" onclick="document.getElementById('scheduleImportFile').click()">
+              <i class="fas fa-file-import"></i> Import Excel
+            </button>
+            <input type="file" id="scheduleImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importSchedulesExcel(event)">
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Doctor Name</th>
+                  <th>Specialty</th>
+                  <th>Day</th>
+                  <th>Timing</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="schedulesTableBody">
+                <tr><td colspan="5"><div class="loading-spinner"><div class="spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="scheduleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="scheduleModalTitle">Add Doctor Schedule</h3>
+        <button class="modal-close" onclick="document.getElementById('scheduleModal').classList.remove('active')">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="scheduleForm" onsubmit="event.preventDefault(); saveSchedule();">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Doctor Name <span class="required">*</span></label>
+              <input type="text" class="form-control" id="schedDoctorName" placeholder="Dr. Full Name" required>
+            </div>
+            <div class="form-group">
+              <label>Specialty <span class="required">*</span></label>
+              <select class="form-control" id="schedSpecialty" required>
+                <option value="">Select Specialty</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Chest">Chest</option>
+                <option value="ENT">ENT</option>
+                <option value="Internal Medicine">Internal Medicine</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Day <span class="required">*</span></label>
+              <select class="form-control" id="schedDay" required>
+                <option value="">Select Day</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+              </select>
+            </div>
+            
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Start Time <span class="required">*</span></label>
+              <input type="time" class="form-control" id="schedStartTime" required>
+            </div>
+            <div class="form-group">
+              <label>End Time <span class="required">*</span></label>
+              <input type="time" class="form-control" id="schedEndTime" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea class="form-control" id="schedNotes" placeholder="Additional notes..." rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('scheduleModal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" id="saveScheduleBtn" onclick="saveSchedule()">
+          <i class="fas fa-plus"></i> Add Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/schedules.js"></script>
+  <script>
+    async function init() {
+      const user = await checkAuth();
+      if (!user) return;
+      setUserInfo(user);
+      initSidebar();
+      loadSchedules();
+    }
+    init();
+  </script>
+</body>
+</html>

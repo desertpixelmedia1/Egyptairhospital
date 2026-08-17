@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Reports - Egypt Air Hospital</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="s-logo"><img src="https://i.ibb.co/GQCtBBw5/3df782bb-2b1c-41d5-a0a5-54635aa666f7.png" alt="Egypt Air Hospital logo"></div>
+      <div class="s-text">
+        <h3>Egypt Air</h3>
+        <p>Hospital System</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="schedules.html"><i class="fas fa-calendar-alt"></i> Doctor Schedules</a>
+      <a href="doctors.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+      <a href="reports.html" class="active"><i class="fas fa-file-medical-alt"></i> Daily Reports</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Tools</div>
+      <a href="export.html"><i class="fas fa-file-excel"></i> Export Center</a>
+      <div class="nav-divider"></div>
+      <a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+      <span class="page-title">Daily Reports</span>
+      <div class="header-actions">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div class="user-name" id="userName">Admin</div>
+            <div class="user-role" id="userRole">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area fade-in">
+      <div class="stats-grid">
+        <div class="stat-card cyan">
+          <div class="stat-icon"><i class="fas fa-file-medical"></i></div>
+          <div class="stat-number" id="reportCount">0</div>
+          <div class="stat-label">Total Reports</div>
+        </div>
+      </div>
+
+      <div class="data-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-file-medical-alt"></i> Medical Representative Reports</h2>
+          <button class="btn btn-primary" onclick="openAddReportModal()">
+            <i class="fas fa-plus"></i> New Report
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchReports" placeholder="Search by physician name..." oninput="filterReports()">
+            </div>
+            <input type="date" class="form-control" id="filterDateReport" style="padding:10px 14px;width:auto;" onchange="filterReports()">
+            <div class="search-box" style="max-width:200px;">
+              <i class="fas fa-user"></i>
+              <input type="text" id="filterRepReport" placeholder="Filter by rep..." oninput="filterReports()">
+            </div>
+            <button class="btn btn-success" onclick="exportReportsExcel()">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Representative</th>
+                  <th>Physician</th>
+                  <th>Feedback</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody">
+                <tr><td colspan="5"><div class="loading-spinner"><div class="spinner"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="reportModalTitle">Submit Daily Report</h3>
+        <button class="modal-close" onclick="document.getElementById('reportModal').classList.remove('active')">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="reportForm" onsubmit="event.preventDefault(); saveReport();">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Representative Name <span class="required">*</span></label>
+              <select class="form-control" id="reportRepName" required>
+                <option value="">Select Representative</option>
+                <option value="Hamza El Fadaly">Hamza El Fadaly</option>
+                <option value="Abdelrahman Usama">Abdelrahman Usama</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date <span class="required">*</span></label>
+              <input type="date" class="form-control" id="reportDate" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Physician Name <span class="required">*</span></label>
+            <div class="choice-list" id="reportPhysicianChoices"></div>
+          </div>
+          <div class="form-group">
+            <label>Feedback <span class="required">*</span></label>
+            <textarea class="form-control" id="reportFeedback" placeholder="Write feedback..." rows="4" required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('reportModal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary" id="saveReportBtn" onclick="saveReport()">
+          <i class="fas fa-paper-plane"></i> Submit Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/reports.js"></script>
+  <script>
+    async function init() {
+      const user = await checkAuth();
+      if (!user) return;
+      setUserInfo(user);
+      initSidebar();
+      loadReports();
+    }
+    init();
+  </script>
+</body>
+</html>

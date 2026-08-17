@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Egypt Air Hospital</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="s-logo"><img src="https://i.ibb.co/GQCtBBw5/3df782bb-2b1c-41d5-a0a5-54635aa666f7.png" alt="Egypt Air Hospital logo"></div>
+      <div class="s-text">
+        <h3>Egypt Air</h3>
+        <p>Hospital System</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="schedules.html"><i class="fas fa-calendar-alt"></i> Doctor Schedules</a>
+      <a href="doctors.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+      <a href="reports.html"><i class="fas fa-file-medical-alt"></i> Daily Reports</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Tools</div>
+      <a href="export.html"><i class="fas fa-file-excel"></i> Export Center</a>
+      <div class="nav-divider"></div>
+      <a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+      <span class="page-title">Dashboard</span>
+      <div class="header-actions">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div class="user-name" id="userName">Admin</div>
+            <div class="user-role" id="userRole">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area fade-in">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+          <div class="stat-number" id="totalDoctors">0</div>
+          <div class="stat-label">Total Doctors</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-number" id="totalSchedules">0</div>
+          <div class="stat-label">Total Schedules</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-hospital"></i></div>
+          <div class="stat-number" id="todayClinics">0</div>
+          <div class="stat-label">Today's Clinics</div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-icon"><i class="fas fa-file-medical"></i></div>
+          <div class="stat-number" id="totalReports">0</div>
+          <div class="stat-label">Total Reports</div>
+        </div>
+      </div>
+
+      <div class="dashboard-panels">
+        <div class="data-panel">
+          <div class="panel-header">
+            <h2><i class="fas fa-calendar-day"></i> Today's Schedule</h2>
+          </div>
+          <div class="panel-body">
+            <div id="todayScheduleList"></div>
+          </div>
+        </div>
+
+        <div class="data-panel">
+          <div class="panel-header">
+            <h2><i class="fas fa-clock"></i> Recent Reports</h2>
+          </div>
+          <div class="panel-body">
+            <div id="recentReportsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const DAYS_MAP = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    function getTodayName() {
+      return DAYS_MAP[new Date().getDay()];
+    }
+
+    function getReportPhysicianDisplay(report) {
+      if (Array.isArray(report.physicianNames)) {
+        return report.physicianNames.filter(Boolean).join(', ');
+      }
+      return report.physicianName || '';
+    }
+
+    async function loadDashboard() {
+      const user = await checkAuth();
+      if (!user) return;
+      setUserInfo(user);
+      initSidebar();
+
+      try {
+        const [doctorsSnap, schedulesSnap, reportsSnap] = await Promise.all([
+          db.collection('doctors').get(),
+          db.collection('schedules').get(),
+          db.collection('reports').orderBy('createdAt', 'desc').get()
+        ]);
+
+        const totalDoctors = doctorsSnap.size;
+        const totalSchedules = schedulesSnap.size;
+        const totalReports = reportsSnap.size;
+
+        document.getElementById('totalDoctors').textContent = totalDoctors;
+        document.getElementById('totalSchedules').textContent = totalSchedules;
+        document.getElementById('totalReports').textContent = totalReports;
+
+        const todayName = getTodayName();
+        const todaySchedules = [];
+        schedulesSnap.forEach(doc => {
+          const data = doc.data();
+          if (data.day === todayName) todaySchedules.push(data);
+        });
+        document.getElementById('todayClinics').textContent = todaySchedules.length;
+
+        const todayList = document.getElementById('todayScheduleList');
+        if (todaySchedules.length) {
+          todayList.innerHTML = todaySchedules.map(s => `
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <strong>${escapeHtml(s.doctorName)}</strong>
+                <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(s.speciality)} &bull; ${escapeHtml(s.location)}</div>
+              </div>
+              <span class="time-display">${formatTime(s.startTime)} - ${formatTime(s.endTime)}</span>
+            </div>`).join('');
+        } else {
+          todayList.innerHTML = '<div class="empty-state" style="padding:24px;"><i class="fas fa-calendar-day"></i><h3>No clinics today</h3><p>No schedules for ' + todayName + '</p></div>';
+        }
+
+        const recentList = document.getElementById('recentReportsList');
+        let reportHtml = '';
+        let count = 0;
+        reportsSnap.forEach(doc => {
+          if (count >= 5) return;
+          const r = doc.data();
+          const physicianDisplay = getReportPhysicianDisplay(r);
+          reportHtml += `
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(62,146,204,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-user" style="color:var(--secondary);font-size:14px;"></i>
+              </div>
+              <div style="flex:1;">
+                <strong>${escapeHtml(physicianDisplay)}</strong>
+                <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(r.repName)} &bull; ${formatDate(r.date)}</div>
+              </div>
+              <span class="badge badge-info">${escapeHtml(r.feedback)}</span>
+            </div>`;
+          count++;
+        });
+        if (!count) {
+          recentList.innerHTML = '<div class="empty-state" style="padding:24px;"><i class="fas fa-file-medical"></i><h3>No reports yet</h3><p>Reports will appear here</p></div>';
+        } else {
+          recentList.innerHTML = reportHtml;
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Error loading dashboard data', 'error');
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

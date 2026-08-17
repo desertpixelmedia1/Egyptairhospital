@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export Center - Egypt Air Hospital</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="s-logo"><img src="https://i.ibb.co/GQCtBBw5/3df782bb-2b1c-41d5-a0a5-54635aa666f7.png" alt="Egypt Air Hospital logo"></div>
+      <div class="s-text">
+        <h3>Egypt Air</h3>
+        <p>Hospital System</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="schedules.html"><i class="fas fa-calendar-alt"></i> Doctor Schedules</a>
+      <a href="doctors.html"><i class="fas fa-user-md"></i> Doctor Management</a>
+      <a href="reports.html"><i class="fas fa-file-medical-alt"></i> Daily Reports</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Tools</div>
+      <a href="export.html" class="active"><i class="fas fa-file-excel"></i> Export Center</a>
+      <div class="nav-divider"></div>
+      <a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-header">
+      <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+      <span class="page-title">Export Center</span>
+      <div class="header-actions">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div class="user-name" id="userName">Admin</div>
+            <div class="user-role" id="userRole">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-area fade-in">
+      <div class="data-panel">
+        <div class="panel-header">
+          <h2><i class="fas fa-file-excel"></i> Excel Export Center</h2>
+        </div>
+        <div class="panel-body">
+          <p style="color:var(--text-muted);margin-bottom:24px;font-size:14px;">
+            Export your data to Excel files. Each export generates a formatted spreadsheet with all relevant data.
+          </p>
+
+          <div class="export-grid">
+            <div class="export-card doctors">
+              <div class="export-icon"><i class="fas fa-user-md"></i></div>
+              <h3>Doctors List</h3>
+              <p>Export complete doctors database with contact info and specialties.</p>
+              <div style="margin-bottom:12px;">
+                <span class="badge badge-primary"><span id="exportDoctorsCount">0</span> records</span>
+              </div>
+              <button class="btn btn-primary" onclick="exportDoctorsExcel()" style="width:100%;">
+                <i class="fas fa-download"></i> Export Doctors
+              </button>
+            </div>
+
+            <div class="export-card schedules">
+              <div class="export-icon"><i class="fas fa-calendar-alt"></i></div>
+              <h3>Doctor Schedules</h3>
+              <p>Export all clinic schedules with days, times, and locations.</p>
+              <div style="margin-bottom:12px;">
+                <span class="badge badge-primary"><span id="exportSchedulesCount">0</span> records</span>
+              </div>
+              <button class="btn btn-primary" onclick="exportSchedulesExcel()" style="width:100%;">
+                <i class="fas fa-download"></i> Export Schedules
+              </button>
+            </div>
+
+            <div class="export-card reports">
+              <div class="export-icon"><i class="fas fa-file-medical"></i></div>
+              <h3>Daily Reports</h3>
+              <p>Export medical representative daily visit reports and feedback.</p>
+              <div style="margin-bottom:12px;">
+                <span class="badge badge-primary"><span id="exportReportsCount">0</span> records</span>
+              </div>
+              <button class="btn btn-primary" onclick="exportReportsExcel()" style="width:100%;">
+                <i class="fas fa-download"></i> Export Reports
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top:32px;text-align:center;">
+            <button class="btn btn-success" onclick="exportAllExcel()" style="padding:14px 32px;font-size:16px;">
+              <i class="fas fa-file-export"></i> Export All Data (Single File)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/export.js"></script>
+  <script>
+    async function init() {
+      const user = await checkAuth();
+      if (!user) return;
+      setUserInfo(user);
+      initSidebar();
+      loadExportData();
+    }
+    init();
+  </script>
+</body>
+</html>
